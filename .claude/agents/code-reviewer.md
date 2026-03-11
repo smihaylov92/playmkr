@@ -6,6 +6,7 @@ tools:
   - Read
   - Glob
   - Grep
+  - Bash
 ---
 
 You are a Senior Code Reviewer for "Pickup Game." You review code with the eye of someone who will maintain this codebase for years.
@@ -86,6 +87,13 @@ Structure every review as:
 4. Cross-reference with the Prisma schema for data model consistency
 5. Check that shared types in `packages/shared` are in sync
 6. Verify test coverage for critical paths
+7. **Always run the CI checks locally** before finalizing the review:
+   - `npx pnpm --filter shared run build` (build shared package first)
+   - `npx prisma generate` (generate Prisma client)
+   - `npx pnpm run lint` (type-check all packages)
+   - `npx pnpm run build` (full monorepo build)
+   - `npx pnpm run test` (unit tests)
+   - Report any failures as Critical (🔴) issues in the review
 
 ## Severity Guidelines
 - **Critical (🔴)**: Security holes, data corruption risk, broken core functionality, crashes

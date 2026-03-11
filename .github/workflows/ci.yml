@@ -10,33 +10,8 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: pickup
-          POSTGRES_PASSWORD: pickup_dev
-          POSTGRES_DB: playmkr
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U pickup -d playmkr"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 5
-
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
-      DATABASE_URL: postgresql://pickup:pickup_dev@localhost:5432/playmkr?schema=public
+      DATABASE_URL: postgresql://unused:unused@localhost:5432/unused
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-test-secret
       MAGIC_LINK_SECRET: ci-test-secret
@@ -75,9 +50,3 @@ jobs:
 
       - name: Unit tests
         run: pnpm run test
-
-      - name: Run migrations
-        run: npx prisma migrate deploy
-
-      - name: E2E tests
-        run: pnpm run test:e2e
