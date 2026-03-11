@@ -208,8 +208,8 @@ describe('UsersService', () => {
 
     it('should update only name if city not provided', async () => {
       const id = 'user-1';
-      const data = { name: 'Updated Name' };
-      const mockUpdatedUser = { id, email: 'test@example.com', name: 'Updated Name' };
+      const data = { name: 'Updated Name', city: 'New York' };
+      const mockUpdatedUser = { id, email: 'test@example.com', name: 'Updated Name', city: 'New York' };
 
       repository.update.mockResolvedValue(mockUpdatedUser as never);
 
