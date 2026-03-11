@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ──────────────────────────────────────────────
+
+enum Sport {
+  FOOTBALL
+  BASKETBALL
+  VOLLEYBALL
+  PADEL
+  TENNIS
+  BADMINTON
+  OTHER
+}
+
+enum GameStatus {
+  OPEN
+  FULL
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum GameVisibility {
+  COMMUNITY_ONLY
+  PUBLIC
+}
+
+enum AttendanceStatus {
+  CONFIRMED
+  PENDING_CONFIRMATION
+  WAITLISTED
+  DECLINED
+  MAYBE
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  MIXED
+}
+
+enum CommunityRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// ─── MODELS ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  name          String
+  avatarUrl     String?
+  googleId      String?   @unique
+  skillRatings  Json?     // { football: 3, padel: 2 } — self-rated 1-5
+  city          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organizedGames  Game[]              @relation("organizer")
+  attendances     Attendance[]
+  memberships     CommunityMember[]
+}
+
+model Community {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  inviteCode      String?   @unique
+  sport           Sport?    // optional — some groups are multi-sport
+  description     String?
+  avatarUrl       String?
+  autoEscalate    Boolean   @default(true)   // auto-open games to public
+  escalateHours   Int       @default(24)     // hours before game to go public
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberships     CommunityMember[]
+  games           Game[]
+}
+
+model CommunityMember {
+  id          String          @id @default(cuid())
+  role        CommunityRole   @default(MEMBER)
+  joinedAt    DateTime        @default(now())
+
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communityId String
+  community   Community       @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, communityId])
+  @@index([communityId])
+}
+
+model Venue {
+  id          String    @id @default(cuid())
+  name        String
+  address     String
+  latitude    Float?
+  longitude   Float?
+  surfaceType String?   // grass, artificial, indoor, concrete
+  capacity    Int?
+  createdById String
+  verified    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  games       Game[]
+
+  @@index([latitude, longitude])
+}
+
+model Game {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  sport           Sport
+  status          GameStatus      @default(OPEN)
+  visibility      GameVisibility  @default(COMMUNITY_ONLY)
+  startsAt        DateTime
+  endsAt          DateTime?
+  maxPlayers      Int
+  minPlayers      Int?
+  skillLevel      SkillLevel?
+  notes           String?
+  isRecurring     Boolean         @default(false)
+  recurringRule   Json?           // { frequency: 'weekly', dayOfWeek: 2 }
+  escalatesAt     DateTime?       // when visibility flips to PUBLIC
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  organizerId     String
+  organizer       User            @relation("organizer", fields: [organizerId], references: [id])
+  venueId         String
+  venue           Venue           @relation(fields: [venueId], references: [id])
+  communityId     String?
+  community       Community?      @relation(fields: [communityId], references: [id])
+
+  attendances     Attendance[]
+  teams           Team[]
+
+  @@index([communityId])
+  @@index([startsAt])
+  @@index([status, visibility])
+}
+
+model Attendance {
+  id              String            @id @default(cuid())
+  status          AttendanceStatus  @default(CONFIRMED)
+  isPreConfirmed  Boolean           @default(false)
+  respondedAt     DateTime?         // null = hasn't responded yet
+  plusOnes        Int               @default(0)
+  joinedAt        DateTime          @default(now())
+
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId          String
+  game            Game              @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  teamId          String?
+  team            Team?             @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, gameId])
+  @@index([gameId])
+  @@index([gameId, status])
+}
+
+model Team {
+  id      String       @id @default(cuid())
+  name    String       // "Team A", "Team B" or custom names
+  color   String?      // hex color for UI
+  gameId  String
+  game    Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  players Attendance[]
+
+  @@index([gameId])
+}
