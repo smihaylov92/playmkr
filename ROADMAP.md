@@ -4,11 +4,11 @@
 **Goal**: An organizer can create a community and invite members via a shareable link.
 
 ### Backend
-- [ ] Bootstrap NestJS project with Prisma, basic config, health endpoint
-- [ ] PrismaModule + PrismaService (shared database access)
-- [ ] AuthModule — magic link flow: request link → verify token → issue JWT
-- [ ] UsersModule — create/get user profile
-- [ ] CommunitiesModule
+- [x] Bootstrap NestJS project with Prisma, basic config, health endpoint
+- [x] PrismaModule + PrismaService (shared database access)
+- [x] AuthModule — magic link flow: request link → verify token → issue JWT
+- [x] UsersModule — create/get user profile
+- [x] CommunitiesModule
   - POST /communities — create community (name, sport, description)
   - GET /communities/:slug — get community details with members
   - POST /communities/:slug/invite — generate invite link
@@ -16,11 +16,11 @@
   - GET /communities/my — list current user's communities
 
 ### Frontend
-- [ ] Bootstrap Next.js project with Tailwind
-- [ ] Login page (email input → magic link sent → verify page)
-- [ ] Create community page (simple form)
-- [ ] Community detail page (member list, invite link copy button)
-- [ ] My communities dashboard
+- [x] Bootstrap Next.js project with Tailwind
+- [x] Login page (email input → magic link sent → verify page)
+- [x] Create community page (simple form)
+- [x] Community detail page (member list, invite link copy button)
+- [x] My communities dashboard
 
 ### Done when
 - Organizer can sign up, create "Tuesday Football Crew", and share an invite link
@@ -33,21 +33,22 @@
 **Goal**: An organizer can create a game within their community, pre-confirm regulars.
 
 ### Backend
-- [ ] VenuesModule — create venue inline during game creation
-- [ ] GamesModule
+- [x] VenuesModule — create venue inline during game creation
+- [x] GamesModule
   - POST /games — create game (sport, venue, datetime, maxPlayers, communityId)
   - GET /games/:slug — game detail with attendance list
-- [ ] AttendanceModule
+- [x] AttendanceModule
   - Pre-confirm members during game creation
   - POST /games/:slug/attend — join a game
   - DELETE /games/:slug/attend — leave a game
-- [ ] Generate shareable slug for game URL
+  - DELETE /games/:slug/attend/:userId — organizer removes player
+- [x] Generate shareable slug for game URL
 
 ### Frontend
-- [ ] Create game page (select community, sport, venue, datetime, max players)
-- [ ] Pre-confirm members UI (toggle switches next to member list)
-- [ ] Game detail page (game info, venue, attendance list with status indicators)
-- [ ] "I'm in" / "Can't make it" buttons
+- [x] Create game page (select community, sport, venue, datetime, max players)
+- [x] Pre-confirm members UI (toggle switches next to member list)
+- [x] Game detail page (game info, venue, attendance list with status indicators)
+- [x] "I'm in" / "Can't make it" buttons + Accept/Decline for pre-confirmed
 
 ### Done when
 - Organizer creates a game for their community
