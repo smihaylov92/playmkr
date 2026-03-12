@@ -50,7 +50,33 @@ export class CommunitiesService {
   async findBySlug(slug: string) {
     const community = await this.communitiesRepository.findBySlug(slug);
     if (!community) throw new NotFoundException('Community not found');
-    return community;
+
+    const upcomingGames = (community.games ?? []).map((game) => ({
+      id: game.id,
+      slug: game.slug,
+      sport: game.sport,
+      status: game.status,
+      visibility: game.visibility,
+      startsAt: game.startsAt.toISOString(),
+      maxPlayers: game.maxPlayers,
+      confirmedCount: game._count.attendances,
+      venue: game.venue,
+      organizer: game.organizer,
+      community: {
+        id: community.id,
+        name: community.name,
+        slug: community.slug,
+        sport: community.sport,
+        avatarUrl: community.avatarUrl,
+        memberCount: community._count.memberships,
+      },
+    }));
+
+    return {
+      ...community,
+      memberCount: community._count.memberships,
+      upcomingGames,
+    };
   }
 
   async findUserCommunities(userId: string) {
@@ -169,5 +195,9 @@ export class CommunitiesService {
 
     await this.communitiesRepository.remove(community.id);
     return { deleted: true };
+  }
+
+  async isMember(communityId: string, userId: string): Promise<boolean> {
+    return this.communitiesRepository.isMember(communityId, userId);
   }
 }

@@ -117,6 +117,7 @@ model Venue {
 
   games       Game[]
 
+  @@index([createdById])
   @@index([latitude, longitude])
 }
 
@@ -148,6 +149,7 @@ model Game {
   attendances     Attendance[]
   teams           Team[]
 
+  @@index([organizerId])
   @@index([communityId])
   @@index([startsAt])
   @@index([status, visibility])

@@ -88,15 +88,24 @@ export interface GameSummary {
 }
 
 export interface GameDetail extends GameSummary {
-  endAt: string | null;
+  endsAt: string | null;
   minPlayers: number | null;
   skillLevel: SkillLevel | null;
   notes: string | null;
   isRecurring: boolean;
   escalatesAt: string | null;
   attendances: AttendanceInfo[];
+  myAttendance: AttendanceInfo | null;
   teams: TeamInfo[];
   createdAt: string;
+}
+
+// ─── Attendance Response ───────────────────────────────
+
+export interface AttendanceResponse {
+  attendance: AttendanceInfo;
+  confirmedCount: number;
+  spotsRemaining: number;
 }
 
 // ─── Attendance ─────────────────────────────────────────

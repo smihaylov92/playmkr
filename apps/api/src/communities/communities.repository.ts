@@ -43,6 +43,27 @@ export class CommunitiesRepository {
           },
           orderBy: { joinedAt: 'asc' },
         },
+        games: {
+          where: {
+            startsAt: { gte: new Date() },
+            status: { in: ['OPEN', 'FULL'] },
+          },
+          orderBy: { startsAt: 'asc' },
+          take: 10,
+          include: {
+            venue: {
+              select: { id: true, name: true, address: true, surfaceType: true },
+            },
+            organizer: {
+              select: { id: true, name: true, avatarUrl: true },
+            },
+            _count: {
+              select: {
+                attendances: { where: { status: { in: ['CONFIRMED', 'PENDING_CONFIRMATION'] } } },
+              },
+            },
+          },
+        },
         _count: { select: { memberships: true } },
       },
     });
